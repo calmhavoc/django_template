@@ -1,6 +1,7 @@
 # custom
 ecr_notes.txt
 uv.lock
+media/avatars/*
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

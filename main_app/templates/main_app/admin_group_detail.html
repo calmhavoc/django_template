@@ -1,0 +1,126 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Group: {{ group.name }}{% endblock %}
+
+{% block content %}
+<div class="admin-wrapper">
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>Group: {{ group.name }}</h1>
+            <div class="header-actions">
+                <a href="{% url 'admin_groups' %}" class="btn-back">
+                    <i class="bi bi-arrow-left"></i> Back to Groups
+                </a>
+                <a href="{% url 'admin_group_delete' group.pk %}" class="btn-danger">
+                    <i class="bi bi-trash"></i> Delete Group
+                </a>
+            </div>
+        </div>
+
+        {% if messages %}
+            <ul class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <li class="message {{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <div class="admin-grid">
+            <div class="admin-card">
+                <h2>Edit Group Name</h2>
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if group_form.non_field_errors %}
+                        <ul class="non-field-errors">
+                            {% for error in group_form.non_field_errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+
+                    {% for field in group_form %}
+                        <div class="form-group{% if field.errors %} has-error{% endif %}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <ul class="field-errors">
+                                    {% for error in field.errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <button type="submit" name="edit_group" class="btn-submit">Save Name</button>
+                </form>
+            </div>
+
+            <div class="admin-card">
+                <h2>Add Member</h2>
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% for field in membership_form %}
+                        <div class="form-group{% if field.errors %} has-error{% endif %}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <ul class="field-errors">
+                                    {% for error in field.errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <button type="submit" name="add_member" class="btn-submit">Add to Group</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <h2>Group Members ({{ members.count }})</h2>
+
+            {% if members %}
+                <div class="admin-table-wrapper">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Name</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for member in members %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'admin_user_detail' member.pk %}">{{ member.username }}</a>
+                                    </td>
+                                    <td>{{ member.email }}</td>
+                                    <td>{{ member.get_full_name|default:"-" }}</td>
+                                    <td>
+                                        <form method="post" class="inline-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="user_id" value="{{ member.pk }}">
+                                            <button type="submit" name="remove_member" class="btn-action btn-delete" title="Remove from group">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="no-results">This group has no members yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

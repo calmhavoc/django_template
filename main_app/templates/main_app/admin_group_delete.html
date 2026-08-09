@@ -1,0 +1,40 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Delete Group: {{ group.name }}{% endblock %}
+
+{% block content %}
+<div class="admin-wrapper">
+    <div class="admin-container admin-container-narrow">
+        <div class="admin-header">
+            <h1>Delete Group</h1>
+            <a href="{% url 'admin_group_detail' group.pk %}" class="btn-back">
+                <i class="bi bi-arrow-left"></i> Back to Group
+            </a>
+        </div>
+
+        <div class="admin-card">
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <span>Are you sure you want to delete the group <strong>"{{ group.name }}"</strong>?</span>
+            </div>
+
+            <p>This action cannot be undone. The following will happen:</p>
+            <ul class="delete-consequences">
+                <li>The group will be permanently deleted</li>
+                <li>{{ group.user_set.count }} user{{ group.user_set.count|pluralize }} will be removed from this group</li>
+                <li>Any permissions associated with this group will be revoked</li>
+            </ul>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit btn-danger">
+                        <i class="bi bi-trash"></i> Yes, Delete Group
+                    </button>
+                    <a href="{% url 'admin_group_detail' group.pk %}" class="btn-cancel">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

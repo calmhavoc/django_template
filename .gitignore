@@ -1,5 +1,6 @@
 # custom
 ecr_notes.txt
+uv.lock
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

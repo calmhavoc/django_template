@@ -1,0 +1,106 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Edit User - {{ target_user.username }}{% endblock %}
+
+{% block content %}
+<div class="admin-wrapper">
+    <div class="admin-container admin-container-narrow">
+        <div class="admin-header">
+            <h1>Edit User: {{ target_user.username }}</h1>
+            <a href="{% url 'admin_users' %}" class="btn-back">
+                <i class="bi bi-arrow-left"></i> Back to Users
+            </a>
+        </div>
+
+        {% if messages %}
+            <ul class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <li class="message {{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <div class="admin-card">
+            <h2>Account Details</h2>
+
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <ul class="non-field-errors">
+                        {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                {% for field in form %}
+                    <div class="form-group{% if field.errors %} has-error{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {% if field.field.widget.input_type == 'checkbox' %}
+                            <div class="checkbox-wrapper">
+                                {{ field }}
+                                <span class="checkbox-label">{{ field.label }}</span>
+                            </div>
+                        {% else %}
+                            {{ field }}
+                        {% endif %}
+                        {% if field.help_text %}
+                            <small class="help-text">{{ field.help_text }}</small>
+                        {% endif %}
+                        {% if field.errors %}
+                            <ul class="field-errors">
+                                {% for error in field.errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">Save Changes</button>
+                    <a href="{% url 'admin_user_reset_password' target_user.pk %}" class="btn-secondary">
+                        <i class="bi bi-key"></i> Reset Password
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="admin-card">
+            <h2>Group Membership</h2>
+            {% if user_groups %}
+                <ul class="group-list">
+                    {% for group in user_groups %}
+                        <li>
+                            <a href="{% url 'admin_group_detail' group.pk %}">{{ group.name }}</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="no-results">This user is not a member of any groups.</p>
+            {% endif %}
+            <p class="help-text">
+                <a href="{% url 'admin_groups' %}">Manage groups</a> to add this user to a group.
+            </p>
+        </div>
+
+        <div class="admin-card">
+            <h2>Account Information</h2>
+            <dl class="info-list">
+                <dt>User ID</dt>
+                <dd>{{ target_user.pk }}</dd>
+
+                <dt>Date Joined</dt>
+                <dd>{{ target_user.date_joined|date:"F d, Y H:i" }}</dd>
+
+                <dt>Last Login</dt>
+                <dd>{{ target_user.last_login|date:"F d, Y H:i"|default:"Never" }}</dd>
+
+                <dt>Superuser</dt>
+                <dd>{% if target_user.is_superuser %}Yes{% else %}No{% endif %}</dd>
+            </dl>
+        </div>
+    </div>
+</div>
+{% endblock %}

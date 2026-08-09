@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     # Third-party
     'allauth',
     'allauth.account',
+    'widget_tweaks',
 ]
 
 MIDDLEWARE = [

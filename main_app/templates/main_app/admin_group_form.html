@@ -1,0 +1,62 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{% if is_edit %}Edit Group{% else %}Create Group{% endif %}{% endblock %}
+
+{% block content %}
+<div class="admin-wrapper">
+    <div class="admin-container admin-container-narrow">
+        <div class="admin-header">
+            <h1>{% if is_edit %}Edit Group{% else %}Create Group{% endif %}</h1>
+            <a href="{% url 'admin_groups' %}" class="btn-back">
+                <i class="bi bi-arrow-left"></i> Back to Groups
+            </a>
+        </div>
+
+        {% if messages %}
+            <ul class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <li class="message {{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <div class="admin-card">
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <ul class="non-field-errors">
+                        {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                {% for field in form %}
+                    <div class="form-group{% if field.errors %} has-error{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <small class="help-text">{{ field.help_text }}</small>
+                        {% endif %}
+                        {% if field.errors %}
+                            <ul class="field-errors">
+                                {% for error in field.errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">
+                        {% if is_edit %}Save Changes{% else %}Create Group{% endif %}
+                    </button>
+                    <a href="{% url 'admin_groups' %}" class="btn-cancel">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

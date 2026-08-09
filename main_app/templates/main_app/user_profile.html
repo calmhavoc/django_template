@@ -1,0 +1,109 @@
+{% extends "layouts/base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}User Profile{% endblock %}
+
+{% block content %}
+<div class="profile-wrapper">
+    <div class="profile-card">
+        <div class="profile-heading">
+            <h1>User Profile</h1>
+            <p>Update your account and personal information.</p>
+        </div>
+
+        {% if messages %}
+            <ul class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <li class="message {{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <form method="post" action="{% url 'user_profile' %}">
+            {% csrf_token %}
+
+            <section class="profile-section" aria-labelledby="account-details-heading">
+                <h2 id="account-details-heading">Account details</h2>
+
+                <div class="profile-username">
+                    <span class="profile-username-label">Username</span>
+                    <span>{{ request.user.get_username }}</span>
+                    <small class="help-text">Used to sign in and cannot be changed here.</small>
+                </div>
+
+                {% if account_form.non_field_errors %}
+                    <ul class="non-field-errors">
+                        {% for error in account_form.non_field_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                <div class="profile-fields">
+                    {% for field in account_form %}
+                        <div class="form-group{% if field.errors %} has-error{% endif %}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {% if field.errors %}
+                                {% with describedby_id=field.auto_id|add:"_errors" %}
+                                {% render_field field class+="has-error" aria-invalid="true" aria-describedby=describedby_id %}
+                                {% endwith %}
+                            {% else %}
+                                {{ field }}
+                            {% endif %}
+                            {% if field.help_text %}
+                                <small class="help-text">{{ field.help_text }}</small>
+                            {% endif %}
+                            {% if field.errors %}
+                                <ul class="field-errors" id="{{ field.auto_id }}_errors">
+                                    {% for error in field.errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="profile-section" aria-labelledby="personal-details-heading">
+                <h2 id="personal-details-heading">Personal details</h2>
+
+                {% if profile_form.non_field_errors %}
+                    <ul class="non-field-errors">
+                        {% for error in profile_form.non_field_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                <div class="profile-fields">
+                    {% for field in profile_form %}
+                        <div class="form-group{% if field.errors %} has-error{% endif %}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {% if field.errors %}
+                                {% with describedby_id=field.auto_id|add:"_errors" %}
+                                {% render_field field class+="has-error" aria-invalid="true" aria-describedby=describedby_id %}
+                                {% endwith %}
+                            {% else %}
+                                {{ field }}
+                            {% endif %}
+                            {% if field.help_text %}
+                                <small class="help-text">{{ field.help_text }}</small>
+                            {% endif %}
+                            {% if field.errors %}
+                                <ul class="field-errors" id="{{ field.auto_id }}_errors">
+                                    {% for error in field.errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <button type="submit" class="btn-submit profile-submit">Save changes</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

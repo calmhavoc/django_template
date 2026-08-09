@@ -1,0 +1,67 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Manage Groups{% endblock %}
+
+{% block content %}
+<div class="admin-wrapper">
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>Manage Groups</h1>
+            <div class="header-actions">
+                <a href="{% url 'admin_dashboard' %}" class="btn-back">
+                    <i class="bi bi-arrow-left"></i> Back to Admin
+                </a>
+                <a href="{% url 'admin_group_create' %}" class="btn-primary">
+                    <i class="bi bi-plus-circle"></i> Create Group
+                </a>
+            </div>
+        </div>
+
+        {% if messages %}
+            <ul class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <li class="message {{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Group Name</th>
+                        <th>Members</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for group in groups %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'admin_group_detail' group.pk %}">{{ group.name }}</a>
+                            </td>
+                            <td>{{ group.user_set.count }} user{{ group.user_set.count|pluralize }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="{% url 'admin_group_detail' group.pk %}" class="btn-action btn-edit" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'admin_group_delete' group.pk %}" class="btn-action btn-delete" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="3" class="no-results">
+                                No groups found. <a href="{% url 'admin_group_create' %}">Create one</a>.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

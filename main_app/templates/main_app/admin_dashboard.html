@@ -1,0 +1,79 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="admin-wrapper">
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>Admin Dashboard</h1>
+            <p>Manage users, groups, and system settings.</p>
+        </div>
+
+        {% if messages %}
+            <ul class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <li class="message {{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <div class="admin-stats">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ total_users }}</span>
+                    <span class="stat-label">Total Users</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="bi bi-person-check-fill"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ active_users }}</span>
+                    <span class="stat-label">Active Users</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="bi bi-shield-fill"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ staff_users }}</span>
+                    <span class="stat-label">Staff Users</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="bi bi-collection-fill"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ total_groups }}</span>
+                    <span class="stat-label">Groups</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-quick-links">
+            <h2>Quick Actions</h2>
+            <div class="quick-links-grid">
+                <a href="{% url 'admin_users' %}" class="quick-link-card">
+                    <i class="bi bi-people"></i>
+                    <span>Manage Users</span>
+                    <small>View, edit, and manage user accounts</small>
+                </a>
+                <a href="{% url 'admin_groups' %}" class="quick-link-card">
+                    <i class="bi bi-collection"></i>
+                    <span>Manage Groups</span>
+                    <small>Create groups and assign users</small>
+                </a>
+                <a href="{% url 'admin_group_create' %}" class="quick-link-card">
+                    <i class="bi bi-plus-circle"></i>
+                    <span>Create Group</span>
+                    <small>Add a new user group</small>
+                </a>
+                <a href="{% url 'admin:index' %}" class="quick-link-card">
+                    <i class="bi bi-gear"></i>
+                    <span>Django Admin</span>
+                    <small>Access the full Django admin</small>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

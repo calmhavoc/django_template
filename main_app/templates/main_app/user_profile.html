@@ -19,7 +19,7 @@
             </ul>
         {% endif %}
 
-        <form method="post" action="{% url 'user_profile' %}">
+        <form method="post" action="{% url 'user_profile' %}" enctype="multipart/form-data">
             {% csrf_token %}
 
             <section class="profile-section" aria-labelledby="account-details-heading">
@@ -65,6 +65,54 @@
                 </div>
             </section>
 
+            <section class="profile-section" aria-labelledby="avatar-heading">
+                <h2 id="avatar-heading">Profile picture</h2>
+
+                <div class="avatar-section">
+                    <div class="avatar-preview-container">
+                        {% if profile_form.instance.has_avatar %}
+                            <img src="{{ profile_form.instance.avatar.url }}" alt="Current avatar" class="avatar-preview">
+                        {% else %}
+                            <div class="avatar-placeholder">
+                                <i class="bi bi-person-fill"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="avatar-controls">
+                        <div class="form-group{% if profile_form.avatar.errors %} has-error{% endif %}">
+                            <label for="{{ profile_form.avatar.id_for_label }}">{{ profile_form.avatar.label }}</label>
+                            {% if profile_form.avatar.errors %}
+                                {% with describedby_id=profile_form.avatar.auto_id|add:"_errors" %}
+                                {% render_field profile_form.avatar class+="has-error" aria-invalid="true" aria-describedby=describedby_id %}
+                                {% endwith %}
+                            {% else %}
+                                {{ profile_form.avatar }}
+                            {% endif %}
+                            {% if profile_form.avatar.help_text %}
+                                <small class="help-text">{{ profile_form.avatar.help_text }}</small>
+                            {% endif %}
+                            {% if profile_form.avatar.errors %}
+                                <ul class="field-errors" id="{{ profile_form.avatar.auto_id }}_errors">
+                                    {% for error in profile_form.avatar.errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+
+                        {% if profile_form.instance.has_avatar %}
+                            <div class="form-group checkbox-wrapper">
+                                {{ profile_form.clear_avatar }}
+                                <label for="{{ profile_form.clear_avatar.id_for_label }}" class="checkbox-label">
+                                    {{ profile_form.clear_avatar.label }}
+                                </label>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+
             <section class="profile-section" aria-labelledby="personal-details-heading">
                 <h2 id="personal-details-heading">Personal details</h2>
 
@@ -78,6 +126,7 @@
 
                 <div class="profile-fields">
                     {% for field in profile_form %}
+                        {% if field.name != 'avatar' and field.name != 'clear_avatar' %}
                         <div class="form-group{% if field.errors %} has-error{% endif %}">
                             <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                             {% if field.errors %}
@@ -98,6 +147,7 @@
                                 </ul>
                             {% endif %}
                         </div>
+                        {% endif %}
                     {% endfor %}
                 </div>
             </section>

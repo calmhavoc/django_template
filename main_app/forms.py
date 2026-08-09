@@ -57,12 +57,19 @@ class AccountDetailsForm(forms.ModelForm):
 class UserProfileForm(forms.ModelForm):
     """Edit the additional details stored on a user's profile."""
 
+    clear_avatar = forms.BooleanField(
+        required=False,
+        label="Remove current avatar",
+        widget=forms.CheckboxInput(attrs={"class": "avatar-clear-checkbox"}),
+    )
+
     class Meta:
         model = UserProfile
-        fields = ("phone_number", "birth_date")
+        fields = ("phone_number", "birth_date", "avatar")
         labels = {
             "phone_number": "Phone number",
             "birth_date": "Birth date",
+            "avatar": "Profile picture",
         }
         widgets = {
             "phone_number": forms.TextInput(
@@ -76,7 +83,23 @@ class UserProfileForm(forms.ModelForm):
                 attrs={"type": "date", "autocomplete": "bday"},
                 format="%Y-%m-%d",
             ),
+            "avatar": forms.FileInput(
+                attrs={
+                    "accept": "image/*",
+                    "class": "avatar-input",
+                }
+            ),
         }
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        if self.cleaned_data.get("clear_avatar") and instance.avatar:
+            # Delete the old avatar file
+            instance.avatar.delete(save=False)
+            instance.avatar = None
+        if commit:
+            instance.save()
+        return instance
 
 
 # =============================================================================

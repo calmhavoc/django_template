@@ -1,22 +1,62 @@
-FROM python:3.12-slim
-
-# Set environment variables
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
-
-# Set work directory
+# Stage 1: Base build stage
+FROM python:3.13-slim AS builder
+ 
+# Create the app directory
+RUN mkdir /app
+ 
+# Set the working directory
 WORKDIR /app
-
-# Install dependencies
-COPY requirements.txt .
-RUN pip install --upgrade pip
+ 
+# Set environment variables to optimize Python
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1 
+ 
+# Upgrade pip and install dependencies
+RUN pip install --upgrade pip 
+ 
+# Copy the requirements file first (better caching)
+COPY requirements.txt /app/
+ 
+# Install Python dependencies
+RUN pip install --no-cache-dir gunicorn
 RUN pip install --no-cache-dir -r requirements.txt
+ 
+# Stage 2: Production stage
+FROM python:3.13-slim
 
-# Copy project
-COPY . .
+# Install netcat for database health check
+RUN apt-get update && apt-get install -y netcat-traditional && rm -rf /var/lib/apt/lists/*
+ 
+RUN useradd -m -r appuser && \
+   mkdir /app && \
+   chown -R appuser /app
+ 
+# Copy the Python dependencies from the builder stage
+COPY --from=builder /usr/local/lib/python3.13/site-packages/ /usr/local/lib/python3.13/site-packages/
+COPY --from=builder /usr/local/bin/ /usr/local/bin/
+ 
+# Set the working directory
+WORKDIR /app
+ 
+# Copy application code
+COPY --chown=appuser:appuser . .
+ 
+# Set environment variables to optimize Python
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1 
 
-# Expose port
-EXPOSE 8000
+RUN chown -R appuser /app
 
-# Run migrations and start the development server
-CMD ["sh", "-c", "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"]
+
+# Switch to non-root user
+# user wasn't able to update staticfiles; todo fixme
+#USER appuser
+ 
+# Expose the application port
+EXPOSE 8000 
+ 
+# Make startup script executable
+RUN chmod +x startup.sh
+ 
+# Start the application using startup script
+CMD ["./startup.sh"]

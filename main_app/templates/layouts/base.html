@@ -35,11 +35,17 @@
         <!-- Right: Hamburger dropdown -->
         <div class="navbar-right">
             <div class="dropdown" id="hamburgerDropdown">
+                {% if request.user.is_authenticated and request.user.profile.has_avatar %}
+                <button class="avatar-btn" onclick="toggleDropdown()" aria-label="Menu" aria-expanded="false">
+                    <img src="{{ request.user.profile.avatar.url }}" alt="Profile" class="navbar-avatar">
+                </button>
+                {% else %}
                 <button class="hamburger-btn" onclick="toggleDropdown()" aria-label="Menu" aria-expanded="false">
                     <span></span>
                     <span></span>
                     <span></span>
                 </button>
+                {% endif %}
                 <div class="dropdown-menu">
                     {% if request.user.is_authenticated %}
                         <span class="dropdown-user">{{ request.user.email }}</span>
@@ -67,7 +73,7 @@
     <script>
         function toggleDropdown() {
             const dropdown = document.getElementById('hamburgerDropdown');
-            const btn = dropdown.querySelector('.hamburger-btn');
+            const btn = dropdown.querySelector('.hamburger-btn') || dropdown.querySelector('.avatar-btn');
             const isOpen = dropdown.classList.toggle('open');
             btn.setAttribute('aria-expanded', isOpen);
         }
@@ -77,7 +83,8 @@
             const dropdown = document.getElementById('hamburgerDropdown');
             if (!dropdown.contains(event.target)) {
                 dropdown.classList.remove('open');
-                dropdown.querySelector('.hamburger-btn').setAttribute('aria-expanded', 'false');
+                const btn = dropdown.querySelector('.hamburger-btn') || dropdown.querySelector('.avatar-btn');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
             }
         });
     </script>

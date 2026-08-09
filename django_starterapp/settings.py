@@ -11,6 +11,12 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import os
+from dotenv import load_dotenv
+
+load_dotenv(override=True)
+
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,14 +26,26 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-@i-m04xekdi3qce2%$%fz%6+63=_#wi_h$9%&y_5ah*b7k^z#_'
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "not-very-secure-key")
+# SECRET_KEY = 'django-insecure-@i-m04xekdi3qce2%$%fz%6+63=_#wi_h$9%&y_5ah*b7k^z#_'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv("DEBUG", False)
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS","127.0.0.1").split(',')
 
-CSRF_TRUSTED_ORIGINS = ['http://localhost', 'http://127.0.0.1']
+CSRF_TRUSTED_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS").split(',')
+
+# Fix CSRF_COOKIE_DOMAIN
+#    Set this ONLY if you need the CSRF cookie to be shared across subdomains.
+#    For App Runner, this is a good idea. It should be a STRING.
+#    Do not set this for localhost/127.0.0.1.
+# if not DEBUG:
+#     CSRF_COOKIE_DOMAIN = ".awsapprunner.com"
+#     # To be extra safe, also set the session cookie domain
+#     SESSION_COOKIE_DOMAIN = ".awsapprunner.com"
+
+# CSRF_COOKIE_SECURE = not DEBUG
 
 
 # Application definition
@@ -57,6 +75,8 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'allauth.account.middleware.AccountMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware', 
+
 ]
 
 ROOT_URLCONF = 'django_starterapp.urls'
@@ -88,6 +108,18 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
+
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.postgresql',
+#         'NAME': os.getenv('DATABASE_NAME', 'django_starterapp'),
+#         'USER': os.getenv('DATABASE_USERNAME', 'dbuser'),
+#         'PASSWORD': os.getenv('DATABASE_PASSWORD', 'dbpassword'),
+#         'HOST': os.getenv('DATABASE_HOST', 'db'),
+#         'PORT': os.getenv('DATABASE_PORT', '5432'),
+#     }
+# }
 
 
 # Password validation
@@ -129,6 +161,23 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
+
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage", # Or your custom backend like django_storages.backends.s3boto3.S3Boto3Storage
+    },
+
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
+
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

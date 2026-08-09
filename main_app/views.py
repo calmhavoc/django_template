@@ -89,6 +89,7 @@ def user_profile(request):
         )
         profile_form = UserProfileForm(
             request.POST,
+            request.FILES,
             instance=profile,
             prefix="profile",
         )
